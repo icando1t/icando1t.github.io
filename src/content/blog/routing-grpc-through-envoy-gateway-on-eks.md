@@ -3,19 +3,30 @@ title: "Route OTLP/gRPC and HTTP Through Envoy Gateway on EKS"
 description: "Expose OTLP/gRPC and OTLP/HTTP through a shared AWS NLB with Envoy Gateway, configure the correct upstream HTTP/2 transport, and verify telemetry reaches storage."
 pubDate: "2026-11-30T16:18:36Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/routing-grpc-through-envoy-gateway-on-eks-1.png"
-heroImageAlt: "OTLP/gRPC and OTLP/HTTP exporters share an NLB; Envoy uses separate listeners on ports 4317 and 4318 to route to their corresponding Alloy receivers."
+heroImage: "../../assets/routing-grpc-through-envoy-gateway-on-eks-cover.png"
 tags: ["kubernetes", "aws", "grpc", "observability"]
 devtoId: 5153189
 ---
 
 A reachable load balancer and valid TLS certificate can still leave an OpenTelemetry exporter unable to send a single trace. OTLP/gRPC needs HTTP/2 on the upstream path, and the Gateway must attach the correct route to the listener serving each transport.
 
+**Quick answer:** Use separate listeners for OTLP/gRPC on 4317 and OTLP/HTTP on 4318, with a GRPCRoute and HTTPRoute respectively. Set the gRPC Service port `appProtocol: kubernetes.io/h2c` when the receiver uses cleartext HTTP/2. Confirm a fresh exported trace in storage. [Jump to the configuration](#listener-route-and-service-configuration).
+
 In an EKS migration, a shared AWS Network Load Balancer exposed OTLP/gRPC on port 4317 and OTLP/HTTP on port 4318 under the same public hostname. Envoy terminated TLS and forwarded each request to the corresponding Alloy receiver. This article explains the listener and backend protocol configuration, then follows a real export from the sender to Tempo to identify where delivery fails.
 
 All public example names use `example.com`. Substitute a domain you control when adapting the examples.
 
+**Contents**
+
+- [How the two transports share an entry point](#how-the-two-transports-share-an-entry-point)
+- [Listener, route, and Service configuration](#listener-route-and-service-configuration)
+- [Verify from the exporter to storage](#verify-from-the-exporter-to-storage)
+- [Diagnose the first failing hop](#diagnose-the-first-failing-hop)
+- [Key takeaways](#key-takeaways)
+
 ## How the two transports share an entry point
+
+![OTLP/gRPC and OTLP/HTTP exporters share an NLB; Envoy uses separate listeners on ports 4317 and 4318 to route to their corresponding Alloy receivers.](../../assets/routing-grpc-through-envoy-gateway-on-eks-1.png)
 
 OpenTelemetry Protocol, or OTLP, defines the messages used to export telemetry. With gRPC, an exporter makes an RPC over HTTP/2. For example, a trace exporter calls the `Export` method on `opentelemetry.proto.collector.trace.v1.TraceService`. A `GRPCRoute` can use that service and method as matching criteria. With OTLP/HTTP, an exporter sends a POST to a signal-specific path such as `/v1/traces`. An `HTTPRoute` can match that path and preserve it when forwarding to the receiver. Both transports carry OpenTelemetry data, and each uses its own request framing and response format. [OTLP specification](https://opentelemetry.io/docs/specs/otlp/) · [Envoy Gateway gRPC routing](https://gateway.envoyproxy.io/docs/tasks/traffic/grpc-routing/).
 

@@ -3,16 +3,27 @@ title: "Serve Wildcard Hostnames with Envoy Gateway and cert-manager"
 description: "Configure wildcard TLS and HTTPRoute hostname matching for tenant subdomains, and verify HTTPS before switching Route 53 DNS."
 pubDate: "2026-12-03T12:01:39Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/configure-wildcard-hostname-envoy-gateway-cover.jpg"
+heroImage: "../../assets/configure-wildcard-hostname-envoy-gateway-cover.png"
 tags: ["kubernetes", "devops", "security", "aws"]
 devtoId: 5175567
 ---
 
 How do you add tenant subdomains to one Envoy Gateway without creating a certificate and route for every tenant? A wildcard certificate and wildcard HTTPRoute can handle matching subdomains, but the base hostname needs its own certificate entry and DNS record.
 
+**Quick answer:** Request TLS SANs for both `app.example.com` and `*.app.example.com`, attach their Secret to the HTTPS listener, and match both hostnames in the HTTPRoute. Test with `curl --connect-to` before creating the explicit and wildcard DNS records. [Jump to the configuration](#2-configure-the-gateway-and-httproute).
+
 This guide connects those pieces with cert-manager and Route 53, then tests both the base domain and a tenant hostname against the new load balancer before switching public DNS.
 
 You need a working Envoy Gateway and GatewayClass, cert-manager with a DNS-01 ClusterIssuer, and access to the authoritative public DNS zone. The example uses an existing Gateway and two application Services.
+
+**Contents**
+
+- [1. Issue a TLS certificate](#1-issue-a-tls-certificate)
+- [2. Configure the Gateway and HTTPRoute](#2-configure-the-gateway-and-httproute)
+- [3. Test HTTPS before publishing DNS](#3-test-https-before-publishing-dns)
+- [4. Publish DNS and verify](#4-publish-dns-and-verify)
+- [Troubleshooting](#troubleshooting)
+- [Key takeaways](#key-takeaways)
 
 ## 1. Issue a TLS certificate
 

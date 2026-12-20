@@ -3,19 +3,33 @@ title: "HTTP-01 vs DNS-01: Issue Gateway TLS Certificates Before an EKS Cutover"
 description: "Compare ACME HTTP-01 and DNS-01 for Envoy Gateway, issue wildcard certificates with Route 53, and verify trusted TLS on a new NLB before moving application traffic."
 pubDate: "2026-11-30T15:32:11Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/issuing-gateway-certificates-with-http-01-and-dns-01-1.png"
-heroImageAlt: "HTTP-01 validates through a public HTTP listener and temporary solver; DNS-01 validates a public Route 53 TXT record before cert-manager writes the TLS Secret."
+heroImage: "../../assets/issuing-gateway-certificates-with-http-01-and-dns-01-cover.png"
 tags: ["kubernetes", "aws", "security", "devops"]
 devtoId: 5152962
 ---
 
 How do you prepare a trusted TLS certificate for a replacement Gateway while public DNS still points to an old load balancer? Certificate validation introduces an important ordering dependency during an ingress migration. HTTP-01 follows the public hostname to the current HTTP listener, whereas DNS-01 validates a TXT record independently of the application's existing DNS target.
 
+**Quick answer:** Use DNS-01 for a wildcard certificate or when application DNS must stay on the old load balancer during issuance. Use HTTP-01 for a hostname that can reach the public solver on port 80. Bind the issued Secret to the new Gateway and test with `curl --connect-to` before moving traffic. [Jump to the configuration](#dns-01-with-route-53).
+
 In an EKS migration, we used Route 53 to issue a shared wildcard certificate for Envoy Gateway before moving application DNS. This article compares both ACME challenges, provides staging examples, and explains how to verify the certificate and the new traffic path before cutover.
 
 The EKS case study uses anonymized hostnames under `example.com`. The configuration and commands below illustrate the workflow. Substitute a domain you control before requesting any certificate.
 
+**Contents**
+
+- [Where validation and TLS termination happen](#where-validation-and-tls-termination-happen)
+- [HTTP-01 through Envoy Gateway](#http-01-through-envoy-gateway)
+- [DNS-01 with Route 53](#dns-01-with-route-53)
+- [Request the shared wildcard certificate](#request-the-shared-wildcard-certificate)
+- [Bind the wildcard certificate to Envoy Gateway](#bind-the-wildcard-certificate-to-envoy-gateway)
+- [Verify the certificate before moving traffic](#verify-the-certificate-before-moving-traffic)
+- [Keep renewal working after cutover](#keep-renewal-working-after-cutover)
+- [Key takeaways](#key-takeaways)
+
 ## Where validation and TLS termination happen
+
+![HTTP-01 validates through a public HTTP listener and temporary solver; DNS-01 validates a public Route 53 TXT record before cert-manager writes the TLS Secret.](../../assets/issuing-gateway-certificates-with-http-01-and-dns-01-1.png)
 
 In the migration, an AWS Network Load Balancer forwarded TCP connections to Envoy. Envoy terminated TLS and then routed HTTP requests to application Services. On the Kubernetes side, a cert-manager `Certificate` requested DNS names through an ACME issuer. Once the certificate authority validated those names and issued the certificate, cert-manager stored the signed certificate and private key in a Kubernetes TLS Secret. The Gateway's HTTPS listener referenced that Secret. This arrangement gives cert-manager responsibility for issuance and renewal and gives Envoy responsibility for the certificate presented to a client. [cert-manager Certificate resource](https://cert-manager.io/docs/usage/certificate/) · [Gateway API TLS configuration](https://gateway-api.sigs.k8s.io/guides/user-guides/tls/).
 

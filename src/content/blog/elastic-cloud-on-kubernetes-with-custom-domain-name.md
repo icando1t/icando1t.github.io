@@ -3,16 +3,28 @@ title: "Custom HTTPS Domains for Elasticsearch and Kibana on Kubernetes (ECK)"
 description: "Configure custom DNS names and publicly trusted TLS for ECK-managed Elasticsearch and Kibana, while retaining the operator-managed HTTPS connections to the backends."
 pubDate: "2024-12-03T14:57:12Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/elastic-cloud-on-kubernetes-with-custom-domain-name-cover.jpg"
+heroImage: "../../assets/elastic-cloud-on-kubernetes-with-custom-domain-name-cover.png"
 tags: ["kubernetes", "elasticsearch", "security", "devops"]
 devtoId: 2133880
 ---
 
 How do you access Elasticsearch and Kibana on Kubernetes through your own HTTPS domains? Elastic Cloud on Kubernetes (ECK) already handles certificates for its internal HTTP endpoints, but external clients also need to resolve public hostnames and trust the certificate presented by the ingress.
 
+**Quick answer:** Use a cert-manager Certificate for `es.example.com` and `kb.example.com` at the ingress. Keep ECK HTTP TLS enabled, configure HTTPS upstream connections with the correct CA and internal Service hostname, and verify authenticated application access. [Jump to the configuration](#3-route-https-to-the-eck-backends).
+
 This guide connects custom DNS, cert-manager, and an HTTPS ingress to an ECK cluster. It also explains why the public-facing TLS certificate and the operator-managed upstream certificates have different responsibilities.
 
 The original setup used ECK 2.15.0, Elastic Stack 8.16.1, cert-manager 1.16.2, and ingress-nginx in December 2024. The example below documents that existing deployment pattern. For a new deployment, choose currently supported ECK and cert-manager versions and a maintained ingress or Gateway API controller. Ingress NGINX was retired in March 2026; its annotations below are specific to existing installations. [Kubernetes project statement](https://kubernetes.io/blog/2026/01/29/ingress-nginx-statement/)
+
+**Contents**
+
+- [Architecture and prerequisites](#architecture-and-prerequisites)
+- [1. Configure DNS and a cert-manager issuer](#1-configure-dns-and-a-cert-manager-issuer)
+- [2. Deploy Elasticsearch and Kibana](#2-deploy-elasticsearch-and-kibana)
+- [3. Route HTTPS to the ECK backends](#3-route-https-to-the-eck-backends)
+- [4. Verify the public and upstream connections](#4-verify-the-public-and-upstream-connections)
+- [Troubleshooting](#troubleshooting)
+- [Key takeaways](#key-takeaways)
 
 ## Architecture and prerequisites
 

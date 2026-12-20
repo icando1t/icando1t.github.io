@@ -3,17 +3,30 @@ title: "How Envoy Gateway Provisions an AWS Network Load Balancer on EKS"
 description: "Trace the two-controller reconciliation chain from a Gateway to a public AWS NLB, choose an IP target configuration, and verify readiness across Kubernetes and AWS."
 pubDate: "2026-11-30T14:36:54Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/how-envoy-gateway-provisions-aws-network-load-balancer-1.png"
-heroImageAlt: "Envoy Gateway creates a LoadBalancer Service, which AWS Load Balancer Controller reconciles into a public NLB; clients connect through the NLB to Envoy Pods."
+heroImage: "../../assets/how-envoy-gateway-provisions-aws-network-load-balancer-cover.png"
 tags: ["kubernetes", "aws", "networking", "devops"]
 devtoId: 5152565
 ---
 
 What actually creates an AWS Network Load Balancer when you deploy a Kubernetes Gateway on EKS? Two controllers reconcile different parts of the desired state. Envoy Gateway creates the proxy workload and its LoadBalancer Service, then AWS Load Balancer Controller provisions the NLB and registers targets.
 
+**Quick answer:** Set `envoyService.type: LoadBalancer`, `loadBalancerClass: service.k8s.aws/nlb`, and the AWS NLB scheme and target-type annotations in EnvoyProxy. Envoy Gateway creates the Service, and AWS Load Balancer Controller creates and registers the NLB targets. Check all three layers before DNS cutover. [Jump to the configuration](#illustrative-implementation).
+
 This article follows that chain through an EKS migration that put an NLB in front of Envoy. It explains the target type decision, shows the configuration, and walks through how to diagnose failures from the Gateway to the AWS targets and the application. The migration details appear in the case study; the deployment and diagnostic examples illustrate the same pattern with example hostnames.
 
+**Contents**
+
+- [Two controllers and one request path](#two-controllers-and-one-request-path)
+- [Choosing the target type](#choosing-the-target-type)
+- [EKS migration case study](#eks-migration-case-study)
+- [Illustrative implementation](#illustrative-implementation)
+- [Troubleshooting by the last working layer](#troubleshooting-by-the-last-working-layer)
+- [Operating across Availability Zones](#operating-across-availability-zones)
+- [Key takeaways](#key-takeaways)
+
 ## Two controllers and one request path
+
+![Envoy Gateway creates a LoadBalancer Service, which AWS Load Balancer Controller reconciles into a public NLB; clients connect through the NLB to Envoy Pods.](../../assets/how-envoy-gateway-provisions-aws-network-load-balancer-1.png)
 
 The Kubernetes Gateway API describes the desired listeners and the routes that connect those listeners to application Services. Envoy Gateway watches Gateway API resources that belong to its GatewayClass. It configures Envoy and manages the Kubernetes resources needed to run and expose the proxy. Its generated LoadBalancer Service is the handoff between the Kubernetes routing configuration and AWS infrastructure.
 

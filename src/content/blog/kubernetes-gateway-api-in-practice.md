@@ -3,17 +3,30 @@ title: "Kubernetes Gateway API in Practice: Shared Gateways and Cross-Namespace 
 description: "Learn how GatewayClass, Gateway, and HTTPRoute separate platform and application ownership, attach routes across namespaces, and diagnose routing failures during an EKS migration."
 pubDate: "2026-11-30T12:01:02Z"
 updatedDate: "2026-12-21"
-heroImage: "../../assets/kubernetes-gateway-api-in-practice-1.png"
-heroImageAlt: "GatewayClass selects Envoy Gateway; the shared Gateway accepts an HTTPRoute in the production namespace, and Envoy forwards client requests to the dashboard Service."
+heroImage: "../../assets/kubernetes-gateway-api-in-practice-cover.png"
 tags: ["kubernetes", "aws", "networking", "devops"]
 devtoId: 5151696
 ---
 
 How can a platform team operate a shared Kubernetes entry point while application teams control their own routing? Kubernetes Gateway API separates the listener and infrastructure configuration from application-specific routes, giving each team a clear set of resources to own.
 
+**Quick answer:** The platform team manages the Gateway and `allowedRoutes`. The application team creates an HTTPRoute with a `parentRefs` namespace, Gateway name, and `sectionName`. Verify `Accepted=True`, `ResolvedRefs=True`, and the actual application response. [Jump to the configuration](#attach-the-production-dashboard).
+
 On Amazon EKS, we used that model to attach a production dashboard to a new Envoy Gateway entry point. This article turns that migration into a practical guide to GatewayClass, Gateway, HTTPRoute, cross-namespace attachment policy, and end-to-end testing when a route fails to serve traffic. [Gateway API overview](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/)
 
+**Contents**
+
+- [How the resources fit together](#how-the-resources-fit-together)
+- [Attach the production dashboard](#attach-the-production-dashboard)
+- [Give the listener a clear attachment policy](#give-the-listener-a-clear-attachment-policy)
+- [Verify reconciliation and send a real request](#verify-reconciliation-and-send-a-real-request)
+- [Troubleshoot from the client toward the backend](#troubleshoot-from-the-client-toward-the-backend)
+- [Operate a shared Gateway across deployments](#operate-a-shared-gateway-across-deployments)
+- [Key takeaways](#key-takeaways)
+
 ## How the resources fit together
+
+![GatewayClass selects Envoy Gateway; the shared Gateway accepts an HTTPRoute in the production namespace, and Envoy forwards client requests to the dashboard Service.](../../assets/kubernetes-gateway-api-in-practice-1.png)
 
 A cluster-scoped `GatewayClass` identifies the controller that implements the API through its `spec.controllerName`. A namespaced `Gateway` selects a class with `spec.gatewayClassName`. It defines listeners with names, ports, protocols, and optional hostnames. An HTTPS listener can terminate TLS using a certificate from a referenced Secret. An `HTTPRoute` names a parent, optionally selects one listener, and describes how the HTTP requests arriving there reach application backends. A route can narrow its match by hostname, path, method, headers, or query parameters. [Gateway API overview](https://gateway-api.sigs.k8s.io/docs/concepts/api-overview/) · [HTTPRoute reference](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/)
 

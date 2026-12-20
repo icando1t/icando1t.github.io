@@ -2,18 +2,33 @@
 title: "Keyless ACME DNS-01 with AWS Route 53 and Web Identity"
 description: "Configure cert-manager on AKS to solve ACME DNS-01 challenges using AWS STS and Kubernetes ServiceAccount tokens, without long-lived AWS access keys."
 pubDate: "2026-12-21"
-heroImage: "../../assets/route53-dns01-oidc-cover.jpg"
+updatedDate: "2026-12-21"
+heroImage: "../../assets/route53-dns01-oidc-article-cover.png"
 tags: ["kubernetes", "aws", "security", "devops"]
 devtoId: 5322260
 ---
 
 When cert-manager uses Amazon Route 53 for ACME DNS-01 challenges, it needs AWS credentials to create and remove public TXT records.
 
+**Quick answer:** Use `auth.kubernetes.serviceAccountRef` and an IAM role ARN in the Route 53 solver. The controller requests a short-lived ServiceAccount token, AWS STS exchanges it for temporary credentials, and Route 53 handles the DNS-01 challenge. No long-lived AWS access key is required. [Jump to the configuration](#3-configure-the-route-53-dns-01-solver).
+
 A common approach is to store an AWS access key ID and secret access key (AK/SK) in a Kubernetes Secret. That introduces a long-lived credential that needs to be protected, rotated, and eventually revoked.
 
 With AWS Web Identity federation, cert-manager can exchange a short-lived Kubernetes ServiceAccount token for temporary AWS credentials through AWS STS. It can obtain fresh credentials during certificate issuance and renewal.
 
 This walkthrough configures that flow on Azure Kubernetes Service (AKS), with Route 53 hosting the public DNS zone. By the end, cert-manager can solve DNS-01 challenges without storing a long-lived AWS access key in the cluster.
+
+**Contents**
+
+- [Why move away from static AWS access keys?](#why-move-away-from-static-aws-access-keys)
+- [How AWS Web Identity works with cert-manager](#how-aws-web-identity-works-with-cert-manager)
+- [Architecture and authentication flow](#architecture-and-authentication-flow)
+- [1. Configure the AWS OIDC provider and IAM role](#1-configure-the-aws-oidc-provider-and-iam-role)
+- [2. Configure Kubernetes ServiceAccount and RBAC](#2-configure-kubernetes-serviceaccount-and-rbac)
+- [3. Configure the Route 53 DNS-01 solver](#3-configure-the-route-53-dns-01-solver)
+- [4. Request and verify certificate issuance](#4-request-and-verify-certificate-issuance)
+- [Troubleshooting](#troubleshooting)
+- [Key takeaways](#key-takeaways)
 
 ## Why move away from static AWS access keys?
 
