@@ -5,8 +5,8 @@
  */
 
 :root {
-	--accent: #2337ff;
-	--accent-dark: #000d8a;
+	--accent: #245f81;
+	--accent-dark: #15435c;
 	--black: 15, 18, 25;
 	--gray: 96, 115, 159;
 	--gray-light: 229, 233, 240;
@@ -21,12 +21,12 @@ body {
 	margin: 0;
 	padding: 0;
 	text-align: left;
-	background: linear-gradient(var(--gray-gradient)) no-repeat;
+	background: #f9fafb;
 	background-size: 100% 600px;
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	color: rgb(var(--gray-dark));
-	font-size: 20px;
+	font-size: 18px;
 	line-height: 1.7;
 }
 main {
@@ -73,9 +73,17 @@ a:hover {
 p {
 	margin-bottom: 1em;
 }
-.prose p {
-	margin-bottom: 2em;
-}
+.prose p { margin-bottom: 1.25em; }
+.prose h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin-top: 2em; }
+.prose h3 { font-size: 1.3rem; margin-top: 1.5em; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .95rem; }
+.prose th, .prose td { padding: .7rem; border: 1px solid rgb(var(--gray-light)); vertical-align: top; }
+.prose th { background: rgb(var(--gray-light)); text-align: left; }
+.prose pre { overflow-x: auto; font-size: .85rem; }
+.prose .mermaid-diagram { overflow-x: auto; margin: 1.5rem 0; background: white; border-radius: 8px; padding: 1rem; }
+.prose .mermaid-diagram svg { min-width: 700px; height: auto; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
 textarea {
 	width: 100%;
 	font-size: 16px;

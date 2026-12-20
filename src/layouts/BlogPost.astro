@@ -11,14 +11,15 @@ type Props = CollectionEntry<'blog'>['data'];
 const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 ---
 
+<!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={heroImage} />
 		<style>
 			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+				width: 1020px;
+				max-width: calc(100% - 2em);
+				margin: auto;
 			}
 			.hero-image {
 				width: 100%;
@@ -30,20 +31,21 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 				box-shadow: var(--box-shadow);
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
+				width: 780px;
+				max-width: 100%;
 				margin: auto;
-				padding: 1em;
+				padding: 1.5em 0;
 				color: rgb(var(--gray-dark));
 			}
 			.title {
 				margin-bottom: 1em;
 				padding: 1em 0;
 				text-align: center;
-				line-height: 1;
+				line-height: 1.2;
 			}
 			.title h1 {
 				margin: 0 0 0.5em 0;
+				font-size: clamp(2rem, 5vw, 3rem);
 			}
 			.date {
 				margin-bottom: 0.5em;
@@ -60,7 +62,7 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<main>
 			<article>
 				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+					{heroImage && <Image width={1020} src={heroImage} alt="" />}
 				</div>
 				<div class="prose">
 					<div class="title">
@@ -80,5 +82,23 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			</article>
 		</main>
 		<Footer />
+		<script>
+			const diagrams = document.querySelectorAll<HTMLPreElement>('pre[data-language="mermaid"]');
+			if (diagrams.length) {
+				const { default: mermaid } = await import('mermaid');
+				mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+				for (const [index, diagram] of Array.from(diagrams).entries()) {
+					try {
+						const { svg } = await mermaid.render(`sequence-diagram-${index}`, diagram.textContent ?? '');
+						const figure = document.createElement('figure');
+						figure.className = 'mermaid-diagram';
+						figure.innerHTML = svg;
+						diagram.replaceWith(figure);
+					} catch (error) {
+						console.warn('Unable to render diagram', error);
+					}
+				}
+			}
+		</script>
 	</body>
 </html>
