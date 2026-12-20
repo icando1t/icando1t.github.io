@@ -14,6 +14,9 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			heroImageAlt: z.string().optional(),
+			tags: z.array(z.string()).max(4).optional(),
+			devtoId: z.number().int().positive().optional(),
 		}),
 });
 
