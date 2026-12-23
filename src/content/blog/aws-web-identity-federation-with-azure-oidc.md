@@ -5,6 +5,7 @@ pubDate: "2026-12-24"
 heroImage: "../../assets/aws-web-identity-federation-with-azure-oidc-cover.png"
 heroImageAlt: "Conceptual illustration of Microsoft Entra ID, signed JWTs, AWS STS, temporary IAM role credentials, and Amazon S3."
 tags: ["aws", "azure", "security", "python"]
+devtoId: 5352602
 ---
 
 Suppose a Python application authenticates users through Microsoft Entra ID (formerly Azure Active Directory) and needs to read data from Amazon S3. Distributing an AWS access key to the application creates a separate credential that must be protected and rotated. The application already has a trusted external identity, so it can use that identity to acquire temporary AWS credentials on demand.
