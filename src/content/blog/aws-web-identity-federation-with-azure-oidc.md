@@ -4,7 +4,7 @@ description: "Understand how AWS STS validates Microsoft Entra ID tokens, evalua
 pubDate: "2026-12-24"
 updatedDate: "2026-12-24"
 heroImage: "../../assets/aws-web-identity-federation-with-azure-oidc-cover.png"
-heroImageAlt: "Microsoft Entra ID provides a signed JWT to a Python client, which exchanges it with AWS STS and accesses Amazon S3 using temporary IAM role credentials."
+heroImageAlt: "Microsoft Entra ID sends an ID token to the Python client, which exchanges the JWT with AWS STS under the IAM role trust policy and uses temporary credentials to access S3."
 tags: ["aws", "azure", "security", "python"]
 devtoId: 5352602
 ---

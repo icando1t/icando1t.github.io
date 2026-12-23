@@ -2,8 +2,9 @@
 title: "Serve Wildcard Hostnames with Envoy Gateway and cert-manager"
 description: "Configure wildcard TLS and HTTPRoute hostname matching for tenant subdomains, and verify HTTPS before switching Route 53 DNS."
 pubDate: "2026-12-03T12:01:39Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/configure-wildcard-hostname-envoy-gateway-cover.png"
+heroImageAlt: "Route 53 resolves base and wildcard hostnames to an Envoy HTTPS Gateway, which presents a TLS certificate and routes requests to application Services."
 tags: ["kubernetes", "devops", "security", "aws"]
 devtoId: 5175567
 ---

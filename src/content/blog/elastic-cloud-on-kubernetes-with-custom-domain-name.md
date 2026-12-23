@@ -2,8 +2,9 @@
 title: "Custom HTTPS Domains for Elasticsearch and Kibana on Kubernetes (ECK)"
 description: "Configure custom DNS names and publicly trusted TLS for ECK-managed Elasticsearch and Kibana, while retaining the operator-managed HTTPS connections to the backends."
 pubDate: "2024-12-03T14:57:12Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/elastic-cloud-on-kubernetes-with-custom-domain-name-cover.png"
+heroImageAlt: "Clients connect through HTTPS to an ingress using a cert-manager certificate, then the ingress verifies HTTPS connections to ECK-managed Elasticsearch and Kibana."
 tags: ["kubernetes", "elasticsearch", "security", "devops"]
 devtoId: 2133880
 ---

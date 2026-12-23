@@ -2,8 +2,9 @@
 title: "Route OTLP/gRPC and HTTP Through Envoy Gateway on EKS"
 description: "Expose OTLP/gRPC and OTLP/HTTP through a shared AWS NLB with Envoy Gateway, configure the correct upstream HTTP/2 transport, and verify telemetry reaches storage."
 pubDate: "2026-11-30T16:18:36Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/routing-grpc-through-envoy-gateway-on-eks-cover.png"
+heroImageAlt: "OpenTelemetry exporters share an AWS NLB and Envoy Gateway, with GRPCRoute forwarding port 4317 to Alloy over h2c and HTTPRoute forwarding port 4318 to Alloy over HTTP."
 tags: ["kubernetes", "aws", "grpc", "observability"]
 devtoId: 5153189
 ---

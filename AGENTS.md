@@ -30,7 +30,18 @@ Consult these guides before working on related tasks:
 - Make examples reproducible. State assumptions, name the prerequisites and version-sensitive behavior, use explicit placeholders and safe example domains, label fenced code blocks, include verification commands and expected outcomes, and explain how to diagnose failures. Link to authoritative documentation for technical claims. Do not invent test results, production details, or credentials.
 - Put the article in `src/content/blog/` with a descriptive filename. Use front matter with a clear `title`, a complete one- or two-sentence `description`, `pubDate`, relevant `tags` (up to four), and `heroImage` referencing a local asset in `src/assets/`. Retain the original publication date when editing and update `updatedDate`. Record `devtoId` if the article already exists on DEV Community. The page layout renders the title, so start the body with the introduction rather than duplicating the title as a Markdown H1.
 - Prefer a topic-specific, wide cover image highlighting the central concept. Reuse an accurate, suitable architecture visual when it already exists, or generate a new cover via the DEV Community image API when available. Use `heroImageAlt` for informative cover diagrams. Keep diagrams with meaningful alt text and use Mermaid for technical flows where useful. Do not add a generic or unrelated cover.
+- Use the image generation prompt in the next section for article covers and inline illustrations. Verify service names, arrows, ports, and labels against the article before accepting each image.
 - Run `npm run build` after edits. Confirm that the article, cover, internal links, and diagrams render as intended. Keep API keys in the ignored `.env` file and never include them in articles, commits, logs, or generated assets.
+
+## Article image generation prompt
+
+Use this English prompt template for every generated article cover and inline technical illustration. Replace `{architecture}` with the actual components, connections, and labels explained in the article. Request a wide horizontal composition for covers and use a diagram size that keeps inline labels readable.
+
+```text
+Wide flat 2D cloud architecture illustration, white or very light blue-gray background, clean standard technology icons, restrained blue and orange accents. {architecture}. Use simple arrows and short legible labels, accurate service names and traffic directions, generous spacing, and a minimal vector infographic style. Avoid gradients, shadows, neon, 3D perspective, realistic computers, and decorative elements.
+```
+
+Prefer recognizable cloud service icons and common symbols such as gateways, Kubernetes clusters, pods, containers, certificates, locks, keys, documents, databases, and storage buckets. Keep the visual meaning accurate. For comparisons and detailed flows, clearly distinguish the paths and preserve the exact protocol names, ports, and resource relationships from the article. Validate the generated image visually and regenerate or correct it if labels or relationships are wrong. Keep screenshots and other technical evidence intact. If the image generation API is unavailable or returns a rate limit, render a flat vector architecture diagram locally using the same visual rules and exact component relationships.
 
 ## Publishing and sharing
 

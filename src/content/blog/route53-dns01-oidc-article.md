@@ -2,8 +2,9 @@
 title: "Keyless ACME DNS-01 with AWS Route 53 and Web Identity"
 description: "Configure cert-manager on AKS to solve ACME DNS-01 challenges using AWS STS and Kubernetes ServiceAccount tokens, without long-lived AWS access keys."
 pubDate: "2026-12-21"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/route53-dns01-oidc-article-cover.png"
+heroImageAlt: "AKS cert-manager exchanges a ServiceAccount JWT for temporary AWS credentials, writes a Route 53 DNS-01 TXT record, and receives a certificate after ACME validation."
 tags: ["kubernetes", "aws", "security", "devops"]
 devtoId: 5322260
 ---

@@ -2,8 +2,9 @@
 title: "Kubernetes Gateway API in Practice: Shared Gateways and Cross-Namespace Routes"
 description: "Learn how GatewayClass, Gateway, and HTTPRoute separate platform and application ownership, attach routes across namespaces, and diagnose routing failures during an EKS migration."
 pubDate: "2026-11-30T12:01:02Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/kubernetes-gateway-api-in-practice-cover.png"
+heroImageAlt: "The platform namespace owns the shared Gateway; the application namespace attaches its HTTPRoute using parentRefs and the Gateway allowedRoutes policy."
 tags: ["kubernetes", "aws", "networking", "devops"]
 devtoId: 5151696
 ---

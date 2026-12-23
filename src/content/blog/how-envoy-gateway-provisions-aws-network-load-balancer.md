@@ -2,8 +2,9 @@
 title: "How Envoy Gateway Provisions an AWS Network Load Balancer on EKS"
 description: "Trace the two-controller reconciliation chain from a Gateway to a public AWS NLB, choose an IP target configuration, and verify readiness across Kubernetes and AWS."
 pubDate: "2026-11-30T14:36:54Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/how-envoy-gateway-provisions-aws-network-load-balancer-cover.png"
+heroImageAlt: "Envoy Gateway reconciles Gateway API resources into a LoadBalancer Service, then AWS Load Balancer Controller provisions the public NLB."
 tags: ["kubernetes", "aws", "networking", "devops"]
 devtoId: 5152565
 ---

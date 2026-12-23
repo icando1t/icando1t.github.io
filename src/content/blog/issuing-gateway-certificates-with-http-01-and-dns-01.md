@@ -2,8 +2,9 @@
 title: "HTTP-01 vs DNS-01: Issue Gateway TLS Certificates Before an EKS Cutover"
 description: "Compare ACME HTTP-01 and DNS-01 for Envoy Gateway, issue wildcard certificates with Route 53, and verify trusted TLS on a new NLB before moving application traffic."
 pubDate: "2026-11-30T15:32:11Z"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/issuing-gateway-certificates-with-http-01-and-dns-01-cover.png"
+heroImageAlt: "ACME HTTP-01 validates through a public HTTP endpoint, while DNS-01 validates a Route 53 TXT record; cert-manager stores the issued certificate in a TLS Secret."
 tags: ["kubernetes", "aws", "security", "devops"]
 devtoId: 5152962
 ---
