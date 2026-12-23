@@ -2,8 +2,9 @@
 title: "AWS Web Identity Federation Explained with Azure OIDC"
 description: "Understand how AWS STS validates Microsoft Entra ID tokens, evaluates IAM role trust policies, and issues temporary credentials. Reproduce the complete federation flow from a local Python application without provisioning an AWS access key for the application."
 pubDate: "2026-12-24"
+updatedDate: "2026-12-24"
 heroImage: "../../assets/aws-web-identity-federation-with-azure-oidc-cover.png"
-heroImageAlt: "Conceptual illustration of Microsoft Entra ID, signed JWTs, AWS STS, temporary IAM role credentials, and Amazon S3."
+heroImageAlt: "Microsoft Entra ID provides a signed JWT to a Python client, which exchanges it with AWS STS and accesses Amazon S3 using temporary IAM role credentials."
 tags: ["aws", "azure", "security", "python"]
 devtoId: 5352602
 ---
